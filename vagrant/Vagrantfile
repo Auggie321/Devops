@@ -1,0 +1,26 @@
+# -*- mode: ruby -*-
+# vi: set ft=ruby :
+
+NODES = [
+  { name: "master", ip: "192.168.56.11", memory: 1024, cpus: 1 },
+  { name: "node1",  ip: "192.168.56.12", memory: 1024, cpus: 1 },
+  { name: "node2",  ip: "192.168.56.13", memory: 1024, cpus: 1 }
+].freeze
+
+Vagrant.configure("2") do |config|
+  config.vm.box = "bento/ubuntu-24.04"
+  config.ssh.insert_key = false
+
+  NODES.each do |node|
+    config.vm.define node[:name] do |vm_config|
+      vm_config.vm.hostname = node[:name]
+      vm_config.vm.network "private_network", ip: node[:ip]
+
+      vm_config.vm.provider "virtualbox" do |vb|
+        vb.name = node[:name]
+        vb.memory = node[:memory]
+        vb.cpus = node[:cpus]
+      end
+    end
+  end
+end
